@@ -5,7 +5,8 @@ import UIKit
 /// 1. upload room photos + inspiration images to fal storage
 /// 2. Claude (via fal) reads the room model + photos and writes one prompt per style
 /// 3. Nano Banana restyles the room photo for each style (layout locked by a fixed preamble)
-/// 4. Kling turns each styled image into a short tour video
+/// 4. for a tour: Nano Banana restyles the room's other photos to match (scans only), Claude plans the
+///    route, and Kling films it
 @MainActor
 @Observable
 final class DesignStudio {
@@ -25,12 +26,13 @@ final class DesignStudio {
     private var baseImageURL: String?
     /// The redesigned photo's number in the room model (1-based), when there is a scan.
     private var basePhotoNumber: Int?
-    /// Uploaded room photos, in room-model order. Tours use the other angles as references.
+    /// Uploaded room photos, in room-model order. Tours restyle the other angles.
     private var roomPhotoURLs: [String] = []
     private var referenceURLs: [String] = []
     private var roomModel: RoomModel?
     private var ownerRequest = ""
     private var task: Task<Void, Never>?
+    private var rerunTasks: [Task<Void, Never>] = []
 
     var isRunning: Bool {
         switch phase {
@@ -56,6 +58,8 @@ final class DesignStudio {
     func cancel() {
         task?.cancel()
         task = nil
+        rerunTasks.forEach { $0.cancel() }
+        rerunTasks = []
         UIApplication.shared.isIdleTimerDisabled = false
         phase = .idle
         jobs = []
@@ -75,10 +79,10 @@ final class DesignStudio {
         guard let client, let baseImageURL, job.isFinished else { return }
         phase = .generating
         UIApplication.shared.isIdleTimerDisabled = true
-        Task {
+        rerunTasks.append(Task {
             await produce(job, film: film, client: client, baseImageURL: baseImageURL)
             finishIfDone()
-        }
+        })
     }
 
     #if DEBUG
@@ -156,7 +160,7 @@ final class DesignStudio {
     }
 
     private func finishIfDone() {
-        guard jobs.allSatisfy(\.isFinished) else { return }
+        guard !Task.isCancelled, jobs.allSatisfy(\.isFinished) else { return }
         UIApplication.shared.isIdleTimerDisabled = false
         phase = .finished
     }
@@ -273,23 +277,29 @@ final class DesignStudio {
         {"base_photo": 1, "styles": [{"name": "", "tagline": "", "uses_references": false, "image_prompt": "", "video_prompt": ""}]}
         """
 
+        return try await askClaude(prompt, images: roomURLs + referenceURLs, client: client) { (plan: DesignPlan) in
+            !plan.styles.isEmpty
+        }
+    }
+
+    /// Asks Claude for JSON and decodes it. Tries twice if the reply is unusable.
+    private func askClaude<Reply: Decodable>(_ prompt: String, images: [String], client: FalClient,
+                                             isValid: (Reply) -> Bool) async throws -> Reply {
         let input: [String: Any] = [
             "model": AppConfig.claudeModel,
             "system_prompt": "You are an expert interior designer and prompt engineer. You always answer with valid JSON only.",
             "prompt": prompt,
-            "image_urls": roomURLs + referenceURLs,
+            "image_urls": images,
             "max_tokens": 4000,
             "temperature": 0.8,
         ]
-
-        var lastError: Error = FalError.badResponse("Claude returned no plan")
+        var lastError: Error = FalError.badResponse("Claude's plan was incomplete")
         for _ in 0..<2 {
             let result = try await client.run(AppConfig.llmEndpoint, input: input, pollEvery: 1.5)
             let text = result["output"] as? String ?? ""
             do {
-                let plan = try parsePlan(text)
-                guard !plan.styles.isEmpty else { throw FalError.badResponse("Claude returned no styles") }
-                return plan
+                let reply: Reply = try decodeJSON(in: text)
+                if isValid(reply) { return reply }
             } catch {
                 lastError = error
             }
@@ -297,11 +307,11 @@ final class DesignStudio {
         throw lastError
     }
 
-    private func parsePlan(_ text: String) throws -> DesignPlan {
+    private func decodeJSON<Reply: Decodable>(in text: String) throws -> Reply {
         guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}") else {
             throw FalError.badResponse("Claude's reply had no JSON: \(text.prefix(200))")
         }
-        return try JSONDecoder().decode(DesignPlan.self, from: Data(text[start...end].utf8))
+        return try JSONDecoder().decode(Reply.self, from: Data(text[start...end].utf8))
     }
 
     // MARK: Nano Banana + Kling
@@ -311,26 +321,20 @@ final class DesignStudio {
             if job.imageURL == nil {
                 job.status = .styling("Starting")
                 let refs = job.useReferences ? referenceURLs : []
-                let image = try await client.run(AppConfig.imageEndpoint, input: [
-                    "prompt": imagePrompt(for: job.plan, referenceCount: refs.count),
-                    "image_urls": [baseImageURL] + refs,
-                    "num_images": 1,
-                    "aspect_ratio": "auto",       // keep the photo's own framing (portrait 3:4 from scans)
-                    "resolution": AppConfig.imageResolution,
-                    "output_format": "jpeg",
-                ], pollEvery: 2) { state in
+                let url = try await editImage(prompt: imagePrompt(for: job.plan, referenceCount: refs.count),
+                                              images: [baseImageURL] + refs, client: client) { state in
                     Task { @MainActor in job.status = .styling(label(state)) }
                 }
-                guard let url = ((image["images"] as? [[String: Any]])?.first?["url"] as? String)
-                    .flatMap(URL.init(string:)) else {
-                    throw FalError.badResponse("Nano Banana returned no image")
-                }
-                job.imageURL = url
+                job.imageURL = URL(string: url)
             }
             guard film else {
                 job.status = .ready
                 return
             }
+
+            let views = tourViews()
+            if !views.isEmpty { try await prepareTour(job, views: views, client: client) }
+            try Task.checkCancellation()   // don't start the paid video after a cancel
 
             job.status = .filming("Starting")
             var videoInput: [String: Any] = [
@@ -339,14 +343,18 @@ final class DesignStudio {
                 "generate_audio": false,
                 "negative_prompt": "static camera, zoom only, cuts, warping, morphing, melting furniture, bending walls, blur, flicker, people, text, watermark",
             ]
-            var prompt = job.plan.video_prompt
-            if let room = tourElement() {
-                // The scan's other photos show Kling the rest of the room, so the tour can turn and
-                // reveal the real windows and walls instead of inventing them.
-                videoInput["elements"] = [room]
-                prompt += " The rest of the room is shown in @Element1: photos of this same room from other angles, "
-                    + "taken before the redesign. Keep its walls, windows, curtains and doors exactly as there, "
-                    + "and carry the first frame's new style onto them."
+            // Kling rejects prompts over 2,500 characters.
+            var prompt = String((job.tourPrompt ?? job.plan.video_prompt).prefix(1800))
+            let restyled = views.compactMap { job.restyledViews[$0.photo_number] }
+            if let main = restyled.first {
+                // The restyled views show Kling the rest of the room, so the tour can turn and reveal it
+                // instead of inventing it. An element needs at least one reference besides its main image.
+                let others = Array(restyled.dropFirst().prefix(3))
+                videoInput["elements"] = [[
+                    "frontal_image_url": main,
+                    "reference_image_urls": others.isEmpty ? [job.imageURL!.absoluteString] : others,
+                ] as [String: Any]]
+                prompt += " @Element1 shows the other parts of this same redesigned room from other angles: match them exactly."
             }
             prompt += " One continuous, smooth, stabilized drone move with no cuts. Walls, windows, doors and furniture stay rigid and keep their shape."
             videoInput["prompt"] = prompt
@@ -365,35 +373,166 @@ final class DesignStudio {
         }
     }
 
-    /// The layout-locking rules live here in app code, not in Claude's output.
-    /// Kling "element" made of the scan's other photos: the main one shows the most (a whole window if
-    /// possible, else the most different direction), up to 3 more add other angles. Nil without a scan.
-    private func tourElement() -> [String: Any]? {
-        guard let roomModel, let base = basePhotoNumber, roomPhotoURLs.count > 1,
-              let basePhoto = roomModel.photos.first(where: { $0.photo_number == base }) else { return nil }
-        func turn(_ a: Double, _ b: Double) -> Double {
-            let d = abs(a - b).truncatingRemainder(dividingBy: 360)
-            return min(d, 360 - d)
+    private func editImage(prompt: String, images: [String], client: FalClient,
+                           onStatus: (@Sendable (String) -> Void)? = nil) async throws -> String {
+        let result = try await client.run(AppConfig.imageEndpoint, input: [
+            "prompt": prompt,
+            "image_urls": images,
+            "num_images": 1,
+            "aspect_ratio": "auto",       // keep the photo's own framing (portrait 3:4 from scans)
+            "resolution": AppConfig.imageResolution,
+            "output_format": "jpeg",
+        ], pollEvery: 2, onStatus: onStatus)
+        guard let url = (result["images"] as? [[String: Any]])?.first?["url"] as? String, URL(string: url) != nil else {
+            throw FalError.badResponse("Nano Banana returned no image")
         }
-        let others = roomModel.photos
+        return url
+    }
+
+    // MARK: Tour preparation (scans only)
+
+    /// The scan's other photos to restyle for a tour, most useful first: a whole window if possible, then
+    /// the most different direction. Empty without a scan.
+    private func tourViews() -> [RoomModel.Photo] {
+        guard let roomModel, let base = basePhotoNumber else { return [] }
+        return Array(roomModel.photos
             .filter { $0.photo_number != base && roomPhotoURLs.indices.contains($0.photo_number - 1) }
             .sorted { a, b in
                 let aWhole = !(a.whole_in_view ?? []).isEmpty, bWhole = !(b.whole_in_view ?? []).isEmpty
                 if aWhole != bWhole { return aWhole }
-                return turn(a.heading_deg, basePhoto.heading_deg) > turn(b.heading_deg, basePhoto.heading_deg)
+                return abs(turnFromBase(a)) > abs(turnFromBase(b))
             }
-            .map { roomPhotoURLs[$0.photo_number - 1] }
-        guard let frontal = others.first else { return nil }
-        let references = Array(others.dropFirst().prefix(3))
-        return ["frontal_image_url": frontal,
-                "reference_image_urls": references.isEmpty ? [roomPhotoURLs[base - 1]] : references]
+            .prefix(AppConfig.maxTourViews))
     }
 
-    /// LiDAR measurements of what the base photo shows, for scale. Only things in view: whole windows and
+    /// Degrees the camera turns from the redesigned photo to this one: positive is left, -180...180.
+    private func turnFromBase(_ photo: RoomModel.Photo) -> Double {
+        guard let base = roomModel?.photos.first(where: { $0.photo_number == basePhotoNumber }) else { return 0 }
+        // Headings are atan2(x, z) with y up, so they grow to the left.
+        return (photo.heading_deg - base.heading_deg).remainder(dividingBy: 360)
+    }
+
+    private func turnText(_ photo: RoomModel.Photo) -> String {
+        let turn = Int(turnFromBase(photo).rounded())
+        return turn == 0 ? "same direction as the start" : "\(abs(turn))° to the \(turn > 0 ? "left" : "right") of the start"
+    }
+
+    /// Restyles the room's other views to match the chosen restyle, then has Claude plan the route through
+    /// them. Every finished step is kept on the job, so a retry only pays for what's missing.
+    private func prepareTour(_ job: StyleJob, views: [RoomModel.Photo], client: FalClient) async throws {
+        guard let styled = job.imageURL?.absoluteString else { return }
+
+        if job.viewPrompts == nil {
+            job.status = .preparingTour("Planning")
+            job.viewPrompts = try await planViews(job, styled: styled, views: views, client: client)
+        }
+
+        let missing = views.filter { job.restyledViews[$0.photo_number] == nil }
+        if !missing.isEmpty {
+            job.status = .preparingTour("\(views.count - missing.count) of \(views.count) views")
+            var failure: Error?
+            // Collect every result before failing: one bad view shouldn't throw away the others.
+            await withTaskGroup(of: (Int, Result<String, Error>).self) { group in
+                for view in missing {
+                    let number = view.photo_number
+                    let prompt = viewPrompt(for: job, view: view)
+                    let images = [roomPhotoURLs[number - 1], styled]
+                    group.addTask {
+                        do { return (number, .success(try await self.editImage(prompt: prompt, images: images, client: client))) }
+                        catch { return (number, .failure(error)) }
+                    }
+                }
+                for await (number, result) in group {
+                    switch result {
+                    case .success(let url):
+                        job.restyledViews[number] = url
+                        job.status = .preparingTour("\(job.restyledViews.count) of \(views.count) views")
+                    case .failure(let error):
+                        failure = error
+                    }
+                }
+            }
+            if let failure { throw failure }
+        }
+
+        if job.tourPrompt == nil {
+            job.status = .preparingTour("Planning the route")
+            job.tourPrompt = try await planRoute(job, styled: styled, views: views, client: client)
+        }
+    }
+
+    private func planViews(_ job: StyleJob, styled: String, views: [RoomModel.Photo],
+                           client: FalClient) async throws -> [Int: String] {
+        let list = views.enumerated().map { i, view in
+            "- image \(i + 2) is photo_number \(view.photo_number), \(turnText(view))"
+        }.joined(separator: "\n")
+        var prompt = """
+        Image 1 is a room that has just been redesigned in the style "\(job.plan.name)" (\(job.plan.tagline)). \
+        The other images are photos of the SAME room from other angles, before the redesign:
+        \(list)
+
+        Write an image_prompt for each of those photos, for an image-editing model that will repaint it so the \
+        whole room looks like one finished design with image 1. The model sees that photo and image 1.
+
+        Rules for each image_prompt (60–120 words):
+        - Make a clear, visible redesign of that view, not a recolor: carry over image 1's materials, colors \
+        and lighting, restyle or replace what is there, and dress bare walls with a few well-chosen pieces.
+        - Anything that is also in image 1 must look the same as it does there.
+        - Plan the views together: if two photos show the same corner, give both the same furniture and decor.
+        - Describe only what is inside that photo's frame. If no floor shows, don't mention rugs or \
+        floor-standing pieces. Asking for things outside the frame makes the model zoom out.
+        - Never move, add or remove walls, windows or doors, and never block a door. Curtains and blinds stay \
+        in place; only their fabric or color may change. Give no sizes for windows or doors.
+        - Keep it tidy and realistic for a real room of this size.
+
+
+        """
+        if let roomModel { prompt += "Room size: \(roomModel.headline).\n\n" }
+        if !ownerRequest.isEmpty { prompt += "The owner's brief for this room: \"\(ownerRequest)\".\n\n" }
+        prompt += """
+        Reply with ONLY this JSON, no prose, no code fences:
+        {"views": [{"photo_number": 1, "image_prompt": ""}]}
+        """
+        let numbers = Set(views.map(\.photo_number))
+        let plan: ViewPlan = try await askClaude(prompt, images: [styled] + views.map { roomPhotoURLs[$0.photo_number - 1] },
+                                                 client: client) { (plan: ViewPlan) in
+            numbers.isSubset(of: plan.views.map(\.photo_number))
+        }
+        return Dictionary(plan.views.map { ($0.photo_number, $0.image_prompt) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func planRoute(_ job: StyleJob, styled: String, views: [RoomModel.Photo],
+                           client: FalClient) async throws -> String {
+        let shown = views.filter { job.restyledViews[$0.photo_number] != nil }
+        let list = shown.enumerated().map { i, view in "- image \(i + 2): \(turnText(view))" }.joined(separator: "\n")
+        let prompt = """
+        These images show one redesigned room. A \(AppConfig.tourSeconds)-second drone tour starts exactly on image 1. \
+        The others are the rest of the room, with how far the camera turns to face them:
+        \(list)
+
+        Write video_prompt (60–110 words) for an image-to-video model: start on image 1, glide back a little, \
+        then turn steadily in ONE direction, revealing the views in the order the camera meets them. Pick the \
+        direction that shows more of the room. Leave out a view on the other side rather than turning back \
+        or jumping to it. Say left or right, name the furniture, windows and decor you actually see in each \
+        view, and finish on the last view reached. One continuous move, no cuts, no people.
+
+        Reply with ONLY this JSON, no prose, no code fences:
+        {"video_prompt": ""}
+        """
+        let plan: TourPlan = try await askClaude(prompt, images: [styled] + shown.compactMap { job.restyledViews[$0.photo_number] },
+                                                 client: client) { (plan: TourPlan) in
+            !plan.video_prompt.isEmpty
+        }
+        return plan.video_prompt
+    }
+
+    // MARK: Prompts
+
+    /// LiDAR measurements of what a photo shows, for scale. Only things in view: whole windows and
     /// doors get sizes and their place in the frame; cut-off ones are told to stay cut off. Written by the
     /// app, not Claude, so the numbers are exactly the scan's.
-    private func measurementsOfBasePhoto() -> String? {
-        guard let roomModel, let number = basePhotoNumber,
+    private func measurements(ofPhoto number: Int?) -> String? {
+        guard let roomModel, let number,
               let photo = roomModel.photos.first(where: { $0.photo_number == number }) else { return nil }
         let outlines = roomModel.photoOutlines.indices.contains(number - 1) ? roomModel.photoOutlines[number - 1] : []
         func m(_ v: Double) -> String { String(format: "%.2f m", v) }
@@ -426,15 +565,29 @@ final class DesignStudio {
         return text
     }
 
+    /// The layout-locking rules live here in app code, not in Claude's output.
+    private static let layoutLock = "Keep the exact same camera position, angle, lens, zoom and framing as image 1: the output must show exactly the same field of view, not wider and not tighter. Keep every wall, the ceiling, the floor outline, and every window, door and opening exactly where they are, with the same size and proportions. Do not add, remove, move or resize any wall, window, door or opening. Window frames, glass panes and the visible glass area stay identical to image 1. Curtains and blinds stay in the same position covering the same area; only their fabric and color may change. Never reveal or invent window area hidden behind a curtain. Furniture must be realistically sized for this room."
+
+    /// Prompt for another view of the room: image 1 is that photo, image 2 the restyle the user picked.
+    private func viewPrompt(for job: StyleJob, view: RoomModel.Photo) -> String {
+        var lines = [
+            "Image 1 is a real photograph of a room. Redesign the interior of image 1.",
+            "Image 2 is the SAME room, already redesigned, photographed from another angle. Match its materials, colors, lighting and mood. Anything that appears in both images must look identical to image 2. Do not copy image 2's camera view or architecture.",
+            Self.layoutLock,
+        ]
+        if let measurements = measurements(ofPhoto: view.photo_number) { lines.append(measurements) }
+        lines.append("Style: \(job.plan.name). \(job.viewPrompts?[view.photo_number] ?? "Restyle this view to match image 2.")")
+        lines.append("Photorealistic interior photograph, natural light, sharp detail, straight vertical lines, tidy, no loose cables, no people, no text.")
+        return lines.joined(separator: "\n\n")
+    }
+
     private func imagePrompt(for plan: StylePlan, referenceCount: Int) -> String {
         var lines = ["Image 1 is a real photograph of a room. Redesign the interior of image 1."]
         if referenceCount > 0 {
             lines.append("Images 2–\(referenceCount + 1) are style references: borrow their palette, materials and mood, not their architecture.")
         }
-        var keep = "Keep the exact same camera position, angle, lens, zoom and framing as image 1: the output must show exactly the same field of view, not wider and not tighter. Keep every wall, the ceiling, the floor outline, and every window, door and opening exactly where they are, with the same size and proportions"
-        keep += ". Do not add, remove, move or resize any wall, window, door or opening. Window frames, glass panes and the visible glass area stay identical to image 1. Curtains and blinds stay in the same position covering the same area; only their fabric and color may change. Never reveal or invent window area hidden behind a curtain. Furniture must be realistically sized for this room."
-        lines.append(keep)
-        if let measurements = measurementsOfBasePhoto() {
+        lines.append(Self.layoutLock)
+        if let measurements = measurements(ofPhoto: basePhotoNumber) {
             lines.append(measurements)
         }
         if !ownerRequest.isEmpty {

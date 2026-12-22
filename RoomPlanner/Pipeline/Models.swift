@@ -14,6 +14,10 @@ enum AppConfig {
     static let videoEndpoint = "fal-ai/kling-video/v3/pro/image-to-video"
     static let tourSeconds = "10"  // "3"..."15"; about $1.12 per 10 s tour
 
+    /// With a scan, a tour first restyles this many of the room's other photos (about $0.15 each), so
+    /// Kling sees the whole room in the new style. Kling takes at most 4.
+    static let maxTourViews = 4
+
     static let styleCount = 5
     /// How many styles get a tour video automatically. 0 = the user picks with "Make a tour video".
     static let autoTourCount = 0
@@ -76,12 +80,27 @@ struct DesignPlan: Decodable {
     let styles: [StylePlan]
 }
 
+/// Claude's prompts for restyling the room's other photos to match the chosen restyle.
+struct ViewPlan: Decodable {
+    struct View: Decodable {
+        let photo_number: Int
+        let image_prompt: String
+    }
+    let views: [View]
+}
+
+/// Claude's camera route through the restyled views.
+struct TourPlan: Decodable {
+    let video_prompt: String
+}
+
 @Observable
 final class StyleJob: Identifiable {
     enum Status: Equatable {
         case waiting
         case styling(String)
         case ready              // restyled image done, no video requested yet
+        case preparingTour(String)  // restyling the room's other views, planning the route
         case filming(String)
         case done
         case failed(String)
@@ -94,6 +113,11 @@ final class StyleJob: Identifiable {
     var status: Status = .waiting
     var imageURL: URL?
     var videoURL: URL?
+
+    /// Finished tour preparation, kept so a retry doesn't pay for it again.
+    var viewPrompts: [Int: String]?      // by photo number
+    var restyledViews: [Int: String] = [:]   // photo number → image URL
+    var tourPrompt: String?
 
     init(plan: StylePlan, useReferences: Bool = false) {
         self.plan = plan

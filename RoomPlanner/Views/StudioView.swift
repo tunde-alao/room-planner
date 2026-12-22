@@ -36,7 +36,9 @@ struct StudioView: View {
         case .planning:
             progressRow("Claude is studying your room and planning \(AppConfig.styleCount) styles…")
         case .generating:
-            progressRow(studio.jobs.contains { if case .filming = $0.status { return true }; return false }
+            progressRow(studio.jobs.contains { if case .preparingTour = $0.status { return true }; return false }
+                        ? "Restyling the rest of your room for the tour. Keep the app open."
+                        : studio.jobs.contains { if case .filming = $0.status { return true }; return false }
                         ? "Filming your drone tour. This takes a few minutes; keep the app open."
                         : "Restyling your room in \(AppConfig.styleCount) styles. Keep the app open.")
         case .finished:
@@ -140,6 +142,8 @@ private struct StyleCard: View {
                 Label("Make a drone tour (\(AppConfig.tourSeconds) s)", systemImage: "video")
             }
             .buttonStyle(.bordered)
+        case .preparingTour(let s):
+            status("Restyling the rest of the room · \(s)", spinning: true)
         case .filming(let s):
             status("Filming the drone tour · \(s)", spinning: true)
         case .done:

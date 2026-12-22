@@ -45,7 +45,7 @@ Add a "Make a drone tour" button under each restyle. When I tap it:
 
 2. Send the restyle I picked to Kling 3 Pro on fal (fal-ai/kling-video/v3/pro/image-to-video) as the start image: 10 seconds, no audio. Pass the other restyled views as an element: one as the main image, up to 3 more as references. Then mention it in the prompt as @Element1 so Kling knows what the rest of the room looks like.
 
-3. Have Claude write the tour prompt: one continuous, smooth drone move that starts on the picked view and turns around the whole room, past each wall in order, naming what's there. No cuts. Negative prompt: static camera, zoom only, cuts, warping, morphing, bending walls, people, text. Don't set an end image, because it makes Kling cut instead of flying there.
+3. Have Claude look at the restyled views and write the tour prompt: one continuous, smooth drone move that starts on the picked view and keeps turning in one direction, past each wall in order, naming what's there. No cuts. Negative prompt: static camera, zoom only, cuts, warping, morphing, bending walls, people, text. Don't set an end image, because it makes Kling cut instead of flying there.
 
 Play the finished tour on a loop in the card.
 ```
