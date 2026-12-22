@@ -1,0 +1,14 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Personal files (own room scans, photos, videos)
+private/
+
+# macOS and Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/

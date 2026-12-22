@@ -1,0 +1,379 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		271AE3D65BE7F2DAA2E55C66 /* FalClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D92CDD548616C816445A14AB /* FalClient.swift */; };
+		522D286D71FC6E9F3A80C8B5 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBD98F043844FE056FB8DB6 /* ReviewView.swift */; };
+		63A19010D515669D27242033 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC7D4397A4E0C4BB00F4668E /* Models.swift */; };
+		6B5121C6196D4111696A8908 /* RoomScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5E434A695A947D17AE3175 /* RoomScanView.swift */; };
+		6E1A892844483DB88FF70CCC /* RoomModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64660D8358665FBB68C20DA6 /* RoomModel.swift */; };
+		882851590028B39FAE9FC175 /* RoomPlannerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA8636CAD68DE82A90B264F2 /* RoomPlannerApp.swift */; };
+		984CA608DE424AA587B7285F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5282426E05807416E138899D /* HomeView.swift */; };
+		BF37DD0EC20E92BDCFE64407 /* DesignStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53120E5EC2AD941DA4C7F0DA /* DesignStudio.swift */; };
+		BF40F783C6C2505D5C7155DC /* StudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F6B2A8555DC17601D4ECB2 /* StudioView.swift */; };
+		CB6E1C43CA093AF8A167D070 /* PhotoGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7890E83EFD36C46CAE0D1BB /* PhotoGeometry.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		3E5E434A695A947D17AE3175 /* RoomScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScanView.swift; sourceTree = "<group>"; };
+		43A6FCE18C2A9A324C8F7FEB /* RoomPlanner.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RoomPlanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5282426E05807416E138899D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		53120E5EC2AD941DA4C7F0DA /* DesignStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignStudio.swift; sourceTree = "<group>"; };
+		64660D8358665FBB68C20DA6 /* RoomModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomModel.swift; sourceTree = "<group>"; };
+		7FBD98F043844FE056FB8DB6 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
+		B7890E83EFD36C46CAE0D1BB /* PhotoGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoGeometry.swift; sourceTree = "<group>"; };
+		C6F6B2A8555DC17601D4ECB2 /* StudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioView.swift; sourceTree = "<group>"; };
+		CA8636CAD68DE82A90B264F2 /* RoomPlannerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomPlannerApp.swift; sourceTree = "<group>"; };
+		CC7D4397A4E0C4BB00F4668E /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		D92CDD548616C816445A14AB /* FalClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FalClient.swift; sourceTree = "<group>"; };
+		E5D63A36F5374C49D861E3EC /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		F2DDF718874B92A732DA87E3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1DFFE98EB66A0930F39720CE /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				5282426E05807416E138899D /* HomeView.swift */,
+				7FBD98F043844FE056FB8DB6 /* ReviewView.swift */,
+				C6F6B2A8555DC17601D4ECB2 /* StudioView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		2436513F5907F55B1CF97976 /* RoomPlanner */ = {
+			isa = PBXGroup;
+			children = (
+				F2DDF718874B92A732DA87E3 /* Info.plist */,
+				99E8DF94F771C2DBF7889A7D /* App */,
+				B91DFD13E7FCF2F10034748F /* Fal */,
+				C1CE3E5D5155AC1EEC23F1E0 /* Pipeline */,
+				BF3DF06375BDE4855F2096C4 /* Scanner */,
+				1DFFE98EB66A0930F39720CE /* Views */,
+			);
+			path = RoomPlanner;
+			sourceTree = "<group>";
+		};
+		99E8DF94F771C2DBF7889A7D /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CA8636CAD68DE82A90B264F2 /* RoomPlannerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		ACCDF2F8E9EC032ED859DEDA = {
+			isa = PBXGroup;
+			children = (
+				E131CC5131A44B1DE8C2D432 /* Config */,
+				2436513F5907F55B1CF97976 /* RoomPlanner */,
+				FEDBCEE1C9B36A42F32455C8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B91DFD13E7FCF2F10034748F /* Fal */ = {
+			isa = PBXGroup;
+			children = (
+				D92CDD548616C816445A14AB /* FalClient.swift */,
+			);
+			path = Fal;
+			sourceTree = "<group>";
+		};
+		BF3DF06375BDE4855F2096C4 /* Scanner */ = {
+			isa = PBXGroup;
+			children = (
+				B7890E83EFD36C46CAE0D1BB /* PhotoGeometry.swift */,
+				64660D8358665FBB68C20DA6 /* RoomModel.swift */,
+				3E5E434A695A947D17AE3175 /* RoomScanView.swift */,
+			);
+			path = Scanner;
+			sourceTree = "<group>";
+		};
+		C1CE3E5D5155AC1EEC23F1E0 /* Pipeline */ = {
+			isa = PBXGroup;
+			children = (
+				53120E5EC2AD941DA4C7F0DA /* DesignStudio.swift */,
+				CC7D4397A4E0C4BB00F4668E /* Models.swift */,
+			);
+			path = Pipeline;
+			sourceTree = "<group>";
+		};
+		E131CC5131A44B1DE8C2D432 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				E5D63A36F5374C49D861E3EC /* App.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		FEDBCEE1C9B36A42F32455C8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				43A6FCE18C2A9A324C8F7FEB /* RoomPlanner.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9734A60C3BBCAFD4EC52B15F /* RoomPlanner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5C00979505F78212D41CFB99 /* Build configuration list for PBXNativeTarget "RoomPlanner" */;
+			buildPhases = (
+				43638BF34618957045C34E10 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RoomPlanner;
+			packageProductDependencies = (
+			);
+			productName = RoomPlanner;
+			productReference = 43A6FCE18C2A9A324C8F7FEB /* RoomPlanner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		182E8EAE2EC34A4DDE74C69D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					9734A60C3BBCAFD4EC52B15F = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 94047D07F460D508CC89BA63 /* Build configuration list for PBXProject "RoomPlanner" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = ACCDF2F8E9EC032ED859DEDA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FEDBCEE1C9B36A42F32455C8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9734A60C3BBCAFD4EC52B15F /* RoomPlanner */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		43638BF34618957045C34E10 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF37DD0EC20E92BDCFE64407 /* DesignStudio.swift in Sources */,
+				271AE3D65BE7F2DAA2E55C66 /* FalClient.swift in Sources */,
+				984CA608DE424AA587B7285F /* HomeView.swift in Sources */,
+				63A19010D515669D27242033 /* Models.swift in Sources */,
+				CB6E1C43CA093AF8A167D070 /* PhotoGeometry.swift in Sources */,
+				522D286D71FC6E9F3A80C8B5 /* ReviewView.swift in Sources */,
+				6E1A892844483DB88FF70CCC /* RoomModel.swift in Sources */,
+				882851590028B39FAE9FC175 /* RoomPlannerApp.swift in Sources */,
+				6B5121C6196D4111696A8908 /* RoomScanView.swift in Sources */,
+				BF40F783C6C2505D5C7155DC /* StudioView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		08576D6C8B09CA2C04D8F9EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = RoomPlanner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.roomplanner.RoomPlanner;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2D1034E5C77E54DFEDC74856 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E5D63A36F5374C49D861E3EC /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4586042C02736DD064553A73 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E5D63A36F5374C49D861E3EC /* App.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5C1E0E2E3A59E247BB5007ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = RoomPlanner/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.roomplanner.RoomPlanner;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5C00979505F78212D41CFB99 /* Build configuration list for PBXNativeTarget "RoomPlanner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C1E0E2E3A59E247BB5007ED /* Debug */,
+				08576D6C8B09CA2C04D8F9EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		94047D07F460D508CC89BA63 /* Build configuration list for PBXProject "RoomPlanner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2D1034E5C77E54DFEDC74856 /* Debug */,
+				4586042C02736DD064553A73 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 182E8EAE2EC34A4DDE74C69D /* Project object */;
+}

@@ -1,0 +1,11 @@
+// Build settings shared by Debug and Release.
+// Your secrets live in ../.env (git-ignored). Plain KEY=value lines are valid
+// xcconfig syntax, so the file is included directly. "#include?" means the
+// project still builds before .env exists.
+//
+// .env supports:
+//   FAL_KEY=your-fal-key              (required to generate designs)
+//   DEVELOPMENT_TEAM=ABCDE12345       (optional: your Apple team ID for signing)
+
+FAL_KEY =
+#include? "../.env"

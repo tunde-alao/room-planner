@@ -1,0 +1,37 @@
+name: RoomPlanner
+options:
+  bundleIdPrefix: app.roomplanner
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  RoomPlanner:
+    type: application
+    platform: iOS
+    sources:
+      - path: RoomPlanner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.roomplanner.RoomPlanner
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    info:
+      path: RoomPlanner/Info.plist
+      properties:
+        CFBundleDisplayName: Room Planner
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Room Planner uses the camera and LiDAR to scan your room.
+        NSPhotoLibraryAddUsageDescription: Room Planner saves your design tour videos to Photos.
+        FAL_KEY: $(FAL_KEY)

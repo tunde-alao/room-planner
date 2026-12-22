@@ -1,0 +1,26 @@
+{
+  "base_photo": 1,
+  "styles": [
+    {
+      "name": "Modern Scandinavian Calm",
+      "tagline": "Airy, light-filled minimalism with natural warmth",
+      "uses_references": false,
+      "image_prompt": "Repaint the walls in soft warm white and keep the large window wall on the right unchanged. Replace the brown leather sofa with a light oat-boucle sofa and swap the white armchairs for pale blonde-wood frame chairs with cream linen cushions. Replace the round wood coffee table with a lighter ash-wood oval table. Swap the patterned rug for a simple ivory textured wool rug. Keep the gallery wall of framed photos, the sideboard, tall mirror and plants in place. Add woven paper lampshades, a chunky cream throw, and soft linen pillows in muted sage and oatmeal tones. Flooring becomes whitewashed oak planks.",
+      "video_prompt": "Slow steady push-in from the seating area toward the large window wall, gently revealing the skyline view, soft daylight shifting subtly across the bright Scandinavian-style living room, no people, architecture remains rigid."
+    },
+    {
+      "name": "Mid-Century Warm Eclectic",
+      "tagline": "Rich wood tones meet retro character and texture",
+      "uses_references": false,
+      "image_prompt": "Keep the window wall on the right and gallery wall centered as is. Replace the sofa with a walnut-framed mid-century sofa upholstered in burnt-orange tweed, and swap white armchairs for teak-framed chairs with mustard velvet cushions. Replace the coffee table with a walnut kidney-shaped table. Introduce a terracotta and brown geometric rug over the wood floor. Keep sideboard, mirror and plants, but add brass floor lamps, ceramic vases, and woven wall art beside the photo grid. Walls stay warm beige; add a brass pendant light fixture above the coffee table area for retro ambiance.",
+      "video_prompt": "Smooth slow pan from the gallery wall across the mid-century seating area toward the window, capturing warm afternoon light on tweed and wood textures, steady motion, no people, architecture fixed."
+    },
+    {
+      "name": "Urban Industrial Loft",
+      "tagline": "Raw textures and city views in moody elegance",
+      "uses_references": false,
+      "image_prompt": "Preserve the window wall on the right and the photo gallery wall centered on the back wall. Change wall finish to a soft charcoal matte paint, keep ceiling white. Replace sofa with a dark espresso leather sofa with metal legs, and swap armchairs for black-framed chairs with charcoal canvas seats. Replace coffee table with a blackened-steel and smoked-glass table. Add a dark grey concrete-look area rug. Keep sideboard, mirror, and plants, but add exposed-bulb pendant lighting and a metal-framed console. Flooring becomes dark walnut planks for contrast against the bright skyline view.",
+      "video_prompt": "Gentle slow dolly forward from the entry toward the window, revealing the city skyline through the glass against moody industrial interiors, consistent lighting, no people, stable architecture."
+    }
+  ]
+}
